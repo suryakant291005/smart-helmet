@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Smart Helmet | Unified Safety Portal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background: #0f172a; color: white; font-family: 'Segoe UI', sans-serif; min-height: 100vh; }
+        .nav-pills .nav-link { color: #38bdf8; border: 1px solid #38bdf8; margin: 0 10px; font-weight: bold; }
+        .nav-pills .nav-link.active { background-color: #38bdf8; color: #0f172a !important; }
+        
+        .glass-card { 
+            background: #1e293b; 
+            border-radius: 15px; 
+            padding: 25px; 
+            border: 1px solid #334155; 
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            margin-bottom: 20px;
+        }
+
+        .form-label { color: #38bdf8; font-weight: bold; margin-bottom: 5px; font-size: 0.85rem; }
+        .form-control { 
+            background: #0f172a !important; 
+            border: 2px solid #334155 !important; 
+            color: white !important; 
+        }
+
+        .worker-photo {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #38bdf8;
+            margin-bottom: 15px;
+            background: #0f172a;
+        }
+
+        .danger-alert { 
+            border-left: 10px solid #ef4444 !important; 
+            background: #450a0a !important; 
+            animation: blinker 1.5s linear infinite; 
+        }
+        @keyframes blinker { 50% { opacity: 0.7; } }
+    </style>
+</head>
+<body>
+
+<div class="container py-5">
+    <h2 class="text-center text-info mb-5">🛡️ SMART HELMET SYSTEM</h2>
+
+    <ul class="nav nav-pills justify-content-center mb-5" id="pills-tab" role="tablist">
+        <li class="nav-item">
+            <button class="nav-link active" id="pills-eng-tab" data-bs-toggle="pill" data-bs-target="#eng-panel">ENGINEER PORTAL</button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link" id="pills-worker-tab" data-bs-toggle="pill" data-bs-target="#worker-panel">WORKER LOGIN</button>
+        </li>
+    </ul>
+
+    <div class="tab-content">
+        
+        <div class="tab-pane fade show active" id="eng-panel">
+            <div class="glass-card shadow">
+                <h4 class="text-info mb-4">➕ Register New Worker</h4>
+                <div class="row g-3">
+                    <div class="col-md-2">
+                        <label class="form-label">Token ID</label>
+                        <input type="text" id="reg-id" class="form-control" placeholder="ID_101">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Full Name</label>
+                        <input type="text" id="reg-name" class="form-control" placeholder="Suryakant Misal">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">Password</label>
+                        <input type="password" id="reg-pass" class="form-control" placeholder="******">
+                        <div class="mt-1"><input type="checkbox" onclick="togglePass('reg-pass')"> <small>Show</small></div>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">Address</label>
+                        <input type="text" id="reg-addr" class="form-control" placeholder="Sangli, MH">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Photo URL (Link)</label>
+                        <input type="text" id="reg-photo" class="form-control" placeholder="Paste image link">
+                    </div>
+                    <div class="col-12 text-end">
+                        <button onclick="registerWorker()" class="btn btn-info px-5 fw-bold mt-2">CREATE ACCOUNT</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h4>Live Monitoring</h4>
+                <input type="text" id="searchBox" class="form-control w-50" placeholder="🔍 Search Name or ID..." onkeyup="searchWorker()">
+            </div>
+            
+            <div id="eng-display" class="row">
+                <p class="text-center text-muted">Connecting to Database...</p>
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="worker-panel">
+            <div id="worker-login-box" class="glass-card mx-auto shadow" style="max-width: 400px;">
+                <h4 class="text-center mb-4 text-info">Worker Sign In</h4>
+                <div class="mb-3">
+                    <label class="form-label">Your Token ID</label>
+                    <input type="text" id="login-id" class="form-control" placeholder="e.g. ID_101">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Your Password</label>
+                    <input type="password" id="login-pass" class="form-control" placeholder="Enter Password">
+                    <div class="mt-1"><input type="checkbox" onclick="togglePass('login-pass')"> <small>Show Password</small></div>
+                </div>
+                <button onclick="workerSignIn()" class="btn btn-info w-100 fw-bold py-2">LOGIN TO DASHBOARD</button>
+            </div>
+
+            <div id="worker-stats" class="glass-card mt-4 d-none text-center">
+                <div class="d-flex justify-content-between">
+                    <span></span>
+                    <button onclick="location.reload()" class="btn btn-outline-danger btn-sm">LOGOUT</button>
+                </div>
+                <img id="stat-img" src="https://cdn-icons-png.flaticon.com/512/149/149071.png" class="worker-photo">
+                <h2 id="stat-name" class="text-info">Welcome</h2>
+                <hr border-secondary>
+                <div class="row py-3">
+                    <div class="col-md-4">
+                        <p class="text-muted mb-1">Salary Earned</p>
+                        <h3 class="text-success">₹<span id="stat-salary">0</span></h3>
+                    </div>
+                    <div class="col-md-4 border-start border-end border-secondary">
+                        <p class="text-muted mb-1">Body Temp</p>
+                        <h3 class="text-warning"><span id="stat-temp">37</span>°C</h3>
+                    </div>
+                    <div class="col-md-4">
+                        <p class="text-muted mb-1">Current Status</p>
+                        <h3 id="stat-status" class="text-white">SAFE</h3>
+                    </div>
+                </div>
+                <p class="mt-3 text-muted">Registered Address: <span id="stat-addr">--</span></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-database-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    // --- 1. FIREBASE CONFIG ---
+    const firebaseConfig = { 
+        databaseURL: "https://helmet-dashboard-6dffc-default-rtdb.asia-southeast1.firebasedatabase.app" 
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    // --- 2. SHOW/HIDE PASSWORD TOGGLE ---
+    function togglePass(id) {
+        var x = document.getElementById(id);
+        x.type = (x.type === "password") ? "text" : "password";
+    }
+
+    // --- 3. ENGINEER: REGISTER WORKER ---
+    function registerWorker() {
+        const id = document.getElementById('reg-id').value.trim();
+        const name = document.getElementById('reg-name').value.trim();
+        const pass = document.getElementById('reg-pass').value.trim();
+        const addr = document.getElementById('reg-addr').value.trim();
+        const photo = document.getElementById('reg-photo').value.trim() || "https://cdn-icons-png.flaticon.com/512/149/149071.png";
+
+        if(id && name && pass) {
+            db.ref('workers/' + id).set({
+                NAME: name, PASSWORD: pass, ADDRESS: addr, PHOTO: photo,
+                status: "SAFE", totalSalary: 500, TEMP: 37, lat: 17.3, lng: 78.4
+            }).then(() => { 
+                alert("Worker " + name + " Registered Successfully!"); 
+                location.reload(); 
+            });
+        } else {
+            alert("Please fill ID, Name, and Password!");
+        }
+    }
+
+    // --- 4. ENGINEER: LIVE LIST ---
+    db.ref('workers').on('value', (snap) => {
+        const data = snap.val();
+        const area = document.getElementById('eng-display');
+        area.innerHTML = "";
+        for(let id in data) {
+            let w = data[id];
+            let isDanger = w.status !== "SAFE";
+            area.innerHTML += `
+                <div class="col-lg-6 mb-3 worker-card" data-search="${w.NAME.toLowerCase()} ${id.toLowerCase()}">
+                    <div class="glass-card d-flex align-items-center ${isDanger ? 'danger-alert' : ''}">
+                        <img src="${w.PHOTO}" class="worker-photo me-3 mb-0" style="width:60px; height:60px;">
+                        <div class="flex-grow-1">
+                            <h5 class="mb-0">${w.NAME} (${id})</h5>
+                            <p class="mb-0 small">Status: <b>${w.status}</b> | Salary: ₹${w.totalSalary}</p>
+                        </div>
+                        <div class="text-end">
+                            <button onclick="window.open('https://www.google.com/maps?q=${w.lat},${w.lng}')" class="btn btn-warning btn-sm mb-1">📍 Map</button><br>
+                            <button onclick="db.ref('workers/${id}/totalSalary').transaction(c => (c||0)+500)" class="btn btn-success btn-sm">₹ Pay</button>
+                        </div>
+                    </div>
+                </div>`;
+        }
+    });
+
+    // --- 5. SEARCH LOGIC ---
+    function searchWorker() {
+        let val = document.getElementById('searchBox').value.toLowerCase();
+        let cards = document.getElementsByClassName('worker-card');
+        for(let card of cards) {
+            card.style.display = card.getAttribute('data-search').includes(val) ? "" : "none";
+        }
+    }
+
+    // --- 6. WORKER: LOGIN VALIDATION ---
+    function workerSignIn() {
+        const id = document.getElementById('login-id').value.trim();
+        const pass = document.getElementById('login-pass').value.trim();
+
+        if(!id || !pass) { alert("Please enter ID and Password!"); return; }
+
+        db.ref('workers/' + id).once('value', (snap) => {
+            const d = snap.val();
+            if(d) {
+                if(d.PASSWORD === pass) {
+                    // SUCCESS
+                    document.getElementById('worker-login-box').classList.add('d-none');
+                    document.getElementById('worker-stats').classList.remove('d-none');
+                    document.getElementById('stat-img').src = d.PHOTO;
+                    document.getElementById('stat-name').innerText = "Hello, " + d.NAME;
+                    document.getElementById('stat-salary').innerText = d.totalSalary;
+                    document.getElementById('stat-temp').innerText = d.TEMP;
+                    document.getElementById('stat-status').innerText = d.status;
+                    document.getElementById('stat-addr').innerText = d.ADDRESS || "No Address Provided";
+                } else {
+                    alert("❌ Incorrect Password!");
+                }
+            } else {
+                alert("❌ ID Not Found! Please check your ID.");
+            }
+        });
+    }
+</script>
+</body>
+</html>
